@@ -12,9 +12,13 @@ Projects here are built by a CISSP-certified security engineer with hands-on exp
 
 | Tool | Description | Status |
 |------|-------------|--------|
-| [mcp-security-audit](./mcp-security-audit/) | Audits Model Context Protocol server configurations for authentication gaps, excessive scopes, and privilege violations | Active |
-| ai-llm-risk-framework | Structured templates and control mappings for enterprise AI/LLM risk assessments | Coming Soon |
-| claude-security-toolkit | Python automation toolkit using the Anthropic SDK for security operations workflows | Coming Soon |
+| [mcp-security-audit](./mcp-security-audit/) | Audits Model Context Protocol (MCP) server configurations across 11 checks — authentication, internet exposure, privileged/excessive scopes, insecure transport, wildcard tool auto-approval (prompt-injection risk), shell access, missing tool restrictions, secrets in logs, and dangerous scope-combination chains. Outputs JSON and SARIF 2.1.0 for CI/CD and SIEM integration. | Active |
+| ai-llm-risk-framework | Structured templates and control mappings for enterprise AI/LLM risk assessments — STRIDE adapted for LLM systems, an OWASP LLM Top 10 mapping, and a Mean-Time-to-Adapt (MTTA) governance metric. | In progress |
+| claude-security-toolkit | Python automation toolkit using the Anthropic SDK for security operations workflows — starting with a finder + adversarial-verifier pipeline (multi-role agents, structured JSON output, false-positive reduction). | In progress |
+
+## Design Approach
+
+The MCP audit tool's check set is aligned with the MCP security ruleset used by Visa's open-source [Visa Vulnerability Agentic Harness (VVAH)](https://github.com/visa/visa-vulnerability-agentic-harness), so its findings map to the same categories enterprise AI-security tooling uses. The toolkit projects apply the same agentic patterns (specialized roles, adversarial verification) that production AI vulnerability pipelines rely on.
 
 ## Background
 

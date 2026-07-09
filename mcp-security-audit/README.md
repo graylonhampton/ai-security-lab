@@ -172,6 +172,61 @@ Final score capped at 10. Rating thresholds: CRITICAL ≥9, HIGH ≥7, MEDIUM �
 - [ ] YAML input support
 - [ ] Scope allowlist / baseline comparison
 - [ ] GitHub Actions workflow that fails the build on CRITICAL findings
+- [ ] `discover` — auto-build the inventory from connected MCP clients (see below)
+- [ ] `discover --connect` — post-connection review of live servers (see below)
+
+---
+
+## Design Note: Discovery & Post-Connection Review
+
+Today the tool audits an inventory you hand it. The next step is to **build that
+inventory automatically** — because in practice, the hardest MCP deployments to
+secure are the ones nobody wrote down. Teams move fast and wire up MCP servers ad
+hoc, with no policy gate and no record of what was granted. The result is
+**ungoverned MCP sprawl**: integrations that are live and privileged but were
+never vetted. Discovery targets exactly that gap.
+
+It comes in two tiers.
+
+### Tier 1 — `discover` (passive config scan)
+
+Reads the config files MCP clients already keep and drafts a `servers.discovered.json`:
+
+| Client | Config path |
+|--------|-------------|
+| Claude Desktop | `~/Library/Application Support/Claude/claude_desktop_config.json` |
+| Claude Code | project `.mcp.json` + `~/.claude.json` |
+| Cursor | `~/.cursor/mcp.json` (+ project `.cursor/mcp.json`) |
+| Windsurf | `~/.codeium/windsurf/mcp_config.json` |
+| VS Code | `.vscode/mcp.json` |
+
+What it can fill reliably from those files:
+
+- `name`, `command`/`args`/`url` — read directly
+- `transport` — `local` (stdio command) vs `http`/`https` (a `url` is present)
+- `exposed_to_internet` — inferred from whether the `url` host is loopback vs remote
+- provenance — which client each server was found in
+
+**What it deliberately will _not_ guess:** `permission_scopes`, `has_authentication`,
+and `logging_config` are *provisioning* metadata — they live in how the token / OAuth
+app was granted, not in the client config file. Discovery writes these as explicit
+`"__REVIEW__"` placeholders so a human confirms them. The tool drafts the inventory;
+the analyst confirms the posture. Never claiming to know a scope it can't see is the
+point — a security audience will trust the tool *more* for admitting the boundary.
+
+### Tier 2 — `discover --connect` (active post-connection review)
+
+Opt-in, gated behind an explicit flag because it launches/connects to each server.
+Runs the MCP `initialize` handshake and calls `tools/list` to enumerate what each
+already-connected server *actually exposes*, then feeds the real capability set into
+the existing checks:
+
+- **MCP-008 (shell access)** — flag servers exposing exec/command tools
+- **MCP-009 (no tool restrictions)** — compare declared allowlist vs. exposed tools
+
+This is the **post-connection security review**: point it at an environment where
+MCPs were connected without vetting, and get a scored report of what's live, what it
+can do, and what should never have been approved.
 
 ---
 

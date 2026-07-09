@@ -221,6 +221,10 @@ Final score capped at 10. Rating thresholds: CRITICAL ≥9, HIGH ≥7, MEDIUM �
 - [x] `discover` — auto-build the inventory from connected MCP clients (Tier 1)
 - [x] `discover --connect` — post-connection review of live **stdio** servers (Tier 2)
 - [ ] `discover --connect` for **remote** (SSE / streamable-HTTP) servers
+- [ ] **Tier 3 — provider introspection.** Recover *real* `permission_scopes` by
+      authenticating to the upstream provider (e.g. GitHub token-scope
+      introspection) rather than the MCP server, since MCP itself never exposes
+      granted scopes. Per-provider and credential-handling — a distinct build.
 - [ ] Named CLI flags (`--input`, `--output`, `--min-severity`) via `argparse`
 - [ ] HTML report output
 - [ ] YAML input support

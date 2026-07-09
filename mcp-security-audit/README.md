@@ -44,6 +44,57 @@ The scope-chain check (MCP-011) is the most interesting: rather than judging eac
 
 ---
 
+## Building the Inventory Automatically (Discovery)
+
+You can hand-write the server inventory (below), or let `discover.py` build a
+draft from the MCP servers a machine is **already connected to** — because the
+hardest deployments to secure are the ones nobody wrote down. It runs in two tiers.
+
+**Tier 1 — passive config scan.** Reads the config files MCP clients already keep
+(Claude Desktop, Claude Code, Cursor, Windsurf, VS Code) and drafts a
+`servers.discovered.json`. It fills what it can read reliably — name, transport,
+internet exposure, and an auth guess from any credential in the config — and
+records everything it *can't* infer (scopes, true auth posture) in each server's
+`_discovery.needs_review` list. No servers are launched.
+
+```bash
+# Scan the known client config locations on this machine
+python3 discover.py
+
+# Or point it at a specific config file
+python3 discover.py --config /path/to/claude_desktop_config.json
+```
+
+**Tier 2 — post-connection review** (`--connect`). For teams that wired up MCP
+servers ad hoc and never vetted them. It launches each stdio server, runs the MCP
+`initialize` handshake, calls `tools/list`, and records what the server *actually*
+exposes — turning the shell-access check (MCP-008) from a guess into a measurement.
+
+```bash
+# LAUNCHES each stdio server — only run against hosts/servers you trust
+python3 discover.py --connect
+```
+
+> **Honesty boundary:** `permission_scopes` and true auth posture are *provisioning*
+> metadata — they live in how the token/OAuth app was granted, not in the client
+> config. Discovery never fabricates them; it defaults conservatively (assume
+> insecure) and flags them for a human to confirm. The tool drafts the inventory;
+> the analyst confirms the posture.
+
+The draft is already audit-ready — feed it straight in:
+
+```bash
+python3 discover.py --connect            # → servers.discovered.json
+python3 mcp_audit.py servers.discovered.json
+```
+
+A worked example (fixture config + a mock server + committed sample output) lives
+in [`examples/discovery/`](examples/discovery/). Discovery output
+(`servers.discovered.json`) is gitignored — a real scan describes internal
+infrastructure and should never be committed.
+
+---
+
 ## Usage
 
 **1. Define your MCP server inventory**
@@ -167,28 +218,27 @@ Final score capped at 10. Rating thresholds: CRITICAL ≥9, HIGH ≥7, MEDIUM �
 
 - [x] Positional CLI arguments (input / JSON output / SARIF output paths)
 - [x] SARIF 2.1.0 output for CI/CD and SIEM integration
+- [x] `discover` — auto-build the inventory from connected MCP clients (Tier 1)
+- [x] `discover --connect` — post-connection review of live **stdio** servers (Tier 2)
+- [ ] `discover --connect` for **remote** (SSE / streamable-HTTP) servers
 - [ ] Named CLI flags (`--input`, `--output`, `--min-severity`) via `argparse`
 - [ ] HTML report output
 - [ ] YAML input support
 - [ ] Scope allowlist / baseline comparison
 - [ ] GitHub Actions workflow that fails the build on CRITICAL findings
-- [ ] `discover` — auto-build the inventory from connected MCP clients (see below)
-- [ ] `discover --connect` — post-connection review of live servers (see below)
 
 ---
 
-## Design Note: Discovery & Post-Connection Review
+## How Discovery Works
 
-Today the tool audits an inventory you hand it. The next step is to **build that
-inventory automatically** — because in practice, the hardest MCP deployments to
-secure are the ones nobody wrote down. Teams move fast and wire up MCP servers ad
-hoc, with no policy gate and no record of what was granted. The result is
-**ungoverned MCP sprawl**: integrations that are live and privileged but were
-never vetted. Discovery targets exactly that gap.
+The audit grades an inventory; discovery **builds** it — because the hardest MCP
+deployments to secure are the ones nobody wrote down. Teams move fast and wire up
+MCP servers ad hoc, with no policy gate and no record of what was granted. The
+result is **ungoverned MCP sprawl**: integrations that are live and privileged but
+were never vetted. Discovery targets exactly that gap, in two tiers
+([`src/discover.py`](src/discover.py)).
 
-It comes in two tiers.
-
-### Tier 1 — `discover` (passive config scan)
+### Tier 1 — passive config scan
 
 Reads the config files MCP clients already keep and drafts a `servers.discovered.json`:
 
@@ -200,33 +250,45 @@ Reads the config files MCP clients already keep and drafts a `servers.discovered
 | Windsurf | `~/.codeium/windsurf/mcp_config.json` |
 | VS Code | `.vscode/mcp.json` |
 
-What it can fill reliably from those files:
+What it fills reliably from those files:
 
-- `name`, `command`/`args`/`url` — read directly
+- `name` and the invocation (`command`/`args` or `url`) — read directly
 - `transport` — `local` (stdio command) vs `http`/`https` (a `url` is present)
 - `exposed_to_internet` — inferred from whether the `url` host is loopback vs remote
-- provenance — which client each server was found in
+- `has_authentication` — a guess: `true` only if a credential is present in the
+  config `env`/`headers`, otherwise `false` (fail-safe)
+- `tool_auto_approval` — inferred from an `autoApprove` / `alwaysAllow` setting
+- provenance — which client each server came from
 
-**What it deliberately will _not_ guess:** `permission_scopes`, `has_authentication`,
-and `logging_config` are *provisioning* metadata — they live in how the token / OAuth
-app was granted, not in the client config file. Discovery writes these as explicit
-`"__REVIEW__"` placeholders so a human confirms them. The tool drafts the inventory;
-the analyst confirms the posture. Never claiming to know a scope it can't see is the
-point — a security audience will trust the tool *more* for admitting the boundary.
+**What it deliberately will _not_ guess:** `permission_scopes` and true auth posture
+are *provisioning* metadata — they live in how the token / OAuth app was granted, not
+in the client config file. Rather than fabricate them, discovery uses conservative
+defaults (empty scopes, assume unauthenticated) and records every unconfirmed field
+in each server's `_discovery.needs_review` list, with a plain-English note explaining
+why. The tool drafts the inventory; the analyst confirms the posture. Never claiming
+to know a scope it can't see is the point — a security audience trusts the tool *more*
+for admitting the boundary.
 
-### Tier 2 — `discover --connect` (active post-connection review)
+The `_discovery` block is metadata only; the surrounding fields are real types, so
+the draft feeds straight into `mcp_audit.py` with no editing required (`mcp_audit.py`
+ignores keys it doesn't recognize).
 
-Opt-in, gated behind an explicit flag because it launches/connects to each server.
-Runs the MCP `initialize` handshake and calls `tools/list` to enumerate what each
-already-connected server *actually exposes*, then feeds the real capability set into
-the existing checks:
+### Tier 2 — `--connect` (active post-connection review)
 
-- **MCP-008 (shell access)** — flag servers exposing exec/command tools
-- **MCP-009 (no tool restrictions)** — compare declared allowlist vs. exposed tools
+Opt-in, gated behind a flag because it **launches** each server. For stdio servers it
+runs the MCP `initialize` handshake and calls `tools/list` to enumerate what the
+already-connected server *actually exposes*, then folds that measured capability set
+back into the audit:
 
-This is the **post-connection security review**: point it at an environment where
-MCPs were connected without vetting, and get a scored report of what's live, what it
-can do, and what should never have been approved.
+- **MCP-008 (shell access)** — flips `allows_shell_access` to `true` when any exposed
+  tool looks like command execution (`run_shell_command`, `exec`, `bash`, …)
+- **MCP-009 (tool restrictions)** — the real exposed tool list is recorded so the
+  declared allowlist can be compared against it
+
+Remote (SSE / streamable-HTTP) servers are recorded but not probed yet — that's the
+next roadmap item. This is the **post-connection security review**: point it at an
+environment where MCPs were connected without vetting, and get a scored report of
+what's live, what it can do, and what should never have been approved.
 
 ---
 

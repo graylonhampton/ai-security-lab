@@ -2,13 +2,19 @@
 # Python 3.10+ required
 #
 # This tool intentionally uses only the Python standard library:
-#   json      — parse input files, write JSON and SARIF reports
-#   sys       — read command-line arguments
-#   datetime  — timestamp the report
+#   json       — parse input files, write JSON and SARIF reports
+#   sys        — read command-line arguments
+#   datetime   — timestamp the report
+#
+# discover.py (inventory discovery) also uses stdlib only:
+#   os, urllib — locate/parse client config files
+#   subprocess, threading, queue, time — connect to stdio MCP servers (--connect)
 #
 # No pip install needed. Run directly:
 #   python mcp_audit.py
 #   python mcp_audit.py servers.json report.json report.sarif
+#   python discover.py                 # Tier 1: scan connected MCP clients
+#   python discover.py --connect       # Tier 2: probe live stdio servers
 #
 # Future versions may add:
 #   pydantic  — schema validation for input files

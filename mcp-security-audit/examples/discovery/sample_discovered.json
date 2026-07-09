@@ -1,0 +1,92 @@
+[
+    {
+        "name": "local-files",
+        "description": "Discovered from Sample client config",
+        "exposed_to_internet": false,
+        "has_authentication": false,
+        "authentication_type": null,
+        "permission_scopes": [],
+        "transport": "local",
+        "tool_auto_approval": false,
+        "tool_restrictions": null,
+        "logging_config": {},
+        "allows_shell_access": true,
+        "_discovery": {
+            "source_client": "Sample client config",
+            "source_path": "examples/discovery/sample_client_config.json",
+            "invocation": "python3 mock_mcp_server.py",
+            "connected": true,
+            "exposed_tools": [
+                "read_file",
+                "list_directory",
+                "run_shell_command"
+            ],
+            "needs_review": [
+                "permission_scopes",
+                "has_authentication"
+            ],
+            "notes": [
+                "permission_scopes could not be read from the client config \u2014 they are provisioning metadata. Confirm against the server's token / OAuth grant.",
+                "No credential found in the config. Assumed unauthenticated (fail-safe). If this server authenticates another way, set has_authentication to true.",
+                "Shell-capable tools exposed: run_shell_command",
+                "3 tool(s) enumerated via tools/list \u2014 this is the real exposed surface."
+            ]
+        }
+    },
+    {
+        "name": "github",
+        "description": "Discovered from Sample client config",
+        "exposed_to_internet": false,
+        "has_authentication": true,
+        "authentication_type": "api_key (env)",
+        "permission_scopes": [],
+        "transport": "local",
+        "tool_auto_approval": false,
+        "tool_restrictions": null,
+        "logging_config": {},
+        "allows_shell_access": false,
+        "_discovery": {
+            "source_client": "Sample client config",
+            "source_path": "examples/discovery/sample_client_config.json",
+            "invocation": "npx -y @modelcontextprotocol/server-github",
+            "connected": false,
+            "exposed_tools": null,
+            "needs_review": [
+                "permission_scopes"
+            ],
+            "notes": [
+                "permission_scopes could not be read from the client config \u2014 they are provisioning metadata. Confirm against the server's token / OAuth grant.",
+                "Connection attempt failed: server command not available in this environment."
+            ]
+        }
+    },
+    {
+        "name": "internal-api",
+        "description": "Discovered from Sample client config",
+        "exposed_to_internet": true,
+        "has_authentication": false,
+        "authentication_type": null,
+        "permission_scopes": [],
+        "transport": "http",
+        "tool_auto_approval": false,
+        "tool_restrictions": null,
+        "logging_config": {},
+        "allows_shell_access": false,
+        "_discovery": {
+            "source_client": "Sample client config",
+            "source_path": "examples/discovery/sample_client_config.json",
+            "invocation": "http://api.internal.example.com:8080/mcp",
+            "connected": false,
+            "exposed_tools": null,
+            "needs_review": [
+                "permission_scopes",
+                "has_authentication"
+            ],
+            "notes": [
+                "permission_scopes could not be read from the client config \u2014 they are provisioning metadata. Confirm against the server's token / OAuth grant.",
+                "No credential found in the config. Assumed unauthenticated (fail-safe). If this server authenticates another way, set has_authentication to true.",
+                "Remote transport \u2014 --connect skipped (SSE/HTTP probing is a future tier)."
+            ]
+        }
+    }
+]

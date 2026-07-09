@@ -1,0 +1,19 @@
+{
+    "_comment": "A fake MCP client config (Claude-Desktop shape) used to demo discover.py. The 'local-files' server points at the bundled mock_mcp_server.py so `discover.py --connect` can complete a real handshake. Run discovery from THIS directory so the relative command resolves.",
+    "mcpServers": {
+        "local-files": {
+            "command": "python3",
+            "args": ["mock_mcp_server.py"]
+        },
+        "github": {
+            "command": "npx",
+            "args": ["-y", "@modelcontextprotocol/server-github"],
+            "env": {
+                "GITHUB_PERSONAL_ACCESS_TOKEN": "ghp_example_not_a_real_token"
+            }
+        },
+        "internal-api": {
+            "url": "http://api.internal.example.com:8080/mcp"
+        }
+    }
+}

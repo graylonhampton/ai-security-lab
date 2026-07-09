@@ -18,6 +18,10 @@ venv/
 **/src/audit_report.json
 **/src/audit_report.sarif
 
+# Discovery output — a real scan describes internal infrastructure. Never commit.
+# The committed demo is examples/discovery/sample_discovered.json.
+**/servers.discovered.json
+
 # Real / private server inventories — never commit real infra configs.
 # Keep the bundled sample_servers.json; ignore anything else.
 **/*_servers.private.json

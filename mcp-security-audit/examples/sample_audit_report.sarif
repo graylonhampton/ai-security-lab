@@ -1,0 +1,888 @@
+{
+  "version": "2.1.0",
+  "$schema": "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/master/Schemata/sarif-schema-2.1.0.json",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "mcp-security-audit",
+          "version": "2.0.0",
+          "informationUri": "https://github.com/ghampton/ai-security-lab",
+          "rules": [
+            {
+              "id": "MCP-001",
+              "name": "NoAuthentication",
+              "shortDescription": {
+                "text": "MCP server has no authentication configured"
+              },
+              "fullDescription": {
+                "text": "Any client can connect to this server without credentials. Combined with network exposure, this is an immediate critical risk."
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "mcp"
+                ],
+                "security-severity": "9.0"
+              }
+            },
+            {
+              "id": "MCP-002",
+              "name": "InternetExposedNoAuth",
+              "shortDescription": {
+                "text": "MCP server is internet-facing with no authentication"
+              },
+              "fullDescription": {
+                "text": "The server is reachable from the internet and requires no credentials. An attacker can connect and invoke any tool the server exposes."
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "mcp"
+                ],
+                "security-severity": "9.5"
+              }
+            },
+            {
+              "id": "MCP-003",
+              "name": "PrivilegedScopes",
+              "shortDescription": {
+                "text": "MCP server has admin or delete permission scopes"
+              },
+              "fullDescription": {
+                "text": "admin: and delete: scopes grant destructive or elevated capabilities. These should require explicit justification and never appear on unauthenticated servers."
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "mcp"
+                ],
+                "security-severity": "7.5"
+              }
+            },
+            {
+              "id": "MCP-004",
+              "name": "ExcessiveScopes",
+              "shortDescription": {
+                "text": "MCP server has more permission scopes than needed"
+              },
+              "fullDescription": {
+                "text": "Granting more scopes than a server's documented use case requires violates least privilege. Each extra scope is additional blast radius if the server is compromised."
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "mcp"
+                ],
+                "security-severity": "5.0"
+              }
+            },
+            {
+              "id": "MCP-005",
+              "name": "WriteWithoutAuth",
+              "shortDescription": {
+                "text": "MCP server allows write access without authentication"
+              },
+              "fullDescription": {
+                "text": "Unauthenticated write access means any client can modify data. This is a critical misconfiguration regardless of network exposure."
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "mcp"
+                ],
+                "security-severity": "9.5"
+              }
+            },
+            {
+              "id": "MCP-006",
+              "name": "InsecureTransport",
+              "shortDescription": {
+                "text": "MCP server uses HTTP instead of HTTPS"
+              },
+              "fullDescription": {
+                "text": "Unencrypted HTTP exposes all tool calls, responses, and any credentials in transit to network interception. Internet-facing HTTP servers are critical; internal HTTP is high."
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "mcp"
+                ],
+                "security-severity": "7.0"
+              }
+            },
+            {
+              "id": "MCP-007",
+              "name": "WildcardToolAutoApproval",
+              "shortDescription": {
+                "text": "MCP server auto-approves all tool calls without human review"
+              },
+              "fullDescription": {
+                "text": "When tool_auto_approval is true, the AI agent can invoke any tool on this server without a human in the loop. This enables prompt injection attacks: a malicious document tells the AI to call a destructive tool, and it does so automatically."
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "mcp"
+                ],
+                "security-severity": "9.0"
+              }
+            },
+            {
+              "id": "MCP-008",
+              "name": "ShellAccess",
+              "shortDescription": {
+                "text": "MCP server exposes shell or command execution"
+              },
+              "fullDescription": {
+                "text": "Shell access through an MCP server turns every prompt injection or jailbreak attempt into remote code execution. An AI agent with shell access is a fully capable attack vector."
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "mcp"
+                ],
+                "security-severity": "8.0"
+              }
+            },
+            {
+              "id": "MCP-009",
+              "name": "NoToolRestrictions",
+              "shortDescription": {
+                "text": "MCP server has no tool restriction list configured"
+              },
+              "fullDescription": {
+                "text": "Without a tool allowlist, the AI agent can call any tool the server exposes \u2014 including ones that were not intended for this integration. Defense-in-depth requires restricting the agent to only the tools it actually needs."
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "mcp"
+                ],
+                "security-severity": "5.5"
+              }
+            },
+            {
+              "id": "MCP-010",
+              "name": "SecretsInLogs",
+              "shortDescription": {
+                "text": "MCP server logs data without sensitive-field redaction"
+              },
+              "fullDescription": {
+                "text": "If logging is enabled and redact_sensitive is false, tool call inputs and outputs \u2014 which may contain API keys, tokens, PII, or financial data \u2014 are written to log files in plaintext. Logs are frequently over-shared and under-protected."
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "mcp"
+                ],
+                "security-severity": "6.0"
+              }
+            },
+            {
+              "id": "MCP-011",
+              "name": "ScopeChainRisk",
+              "shortDescription": {
+                "text": "MCP server has a dangerous combination of permission scopes"
+              },
+              "fullDescription": {
+                "text": "Individual scopes may look acceptable in isolation, but certain combinations create attack chains. For example: write + delete on the same resource = complete data destruction capability. admin + write + no auth = unauthenticated full control."
+              },
+              "properties": {
+                "tags": [
+                  "security",
+                  "mcp"
+                ],
+                "security-severity": "8.5"
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "MCP-001",
+          "level": "error",
+          "message": {
+            "text": "No authentication configured \u2014 any client can connect"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "filesystem-mcp",
+                  "fullyQualifiedName": "mcp-server/filesystem-mcp",
+                  "kind": "service"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "risk_score": 6,
+            "risk_rating": "MEDIUM"
+          }
+        },
+        {
+          "ruleId": "MCP-005",
+          "level": "error",
+          "message": {
+            "text": "Write access with no authentication: write"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "filesystem-mcp",
+                  "fullyQualifiedName": "mcp-server/filesystem-mcp",
+                  "kind": "service"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "risk_score": 6,
+            "risk_rating": "MEDIUM"
+          }
+        },
+        {
+          "ruleId": "MCP-002",
+          "level": "warning",
+          "message": {
+            "text": "Server is internet-facing \u2014 verify this is intentional"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "github-mcp",
+                  "fullyQualifiedName": "mcp-server/github-mcp",
+                  "kind": "service"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "risk_score": 10,
+            "risk_rating": "CRITICAL"
+          }
+        },
+        {
+          "ruleId": "MCP-003",
+          "level": "error",
+          "message": {
+            "text": "Privileged scopes found: admin:org, delete:repo"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "github-mcp",
+                  "fullyQualifiedName": "mcp-server/github-mcp",
+                  "kind": "service"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "risk_score": 10,
+            "risk_rating": "CRITICAL"
+          }
+        },
+        {
+          "ruleId": "MCP-004",
+          "level": "error",
+          "message": {
+            "text": "6 scopes granted \u2014 excessive, violates least privilege"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "github-mcp",
+                  "fullyQualifiedName": "mcp-server/github-mcp",
+                  "kind": "service"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "risk_score": 10,
+            "risk_rating": "CRITICAL"
+          }
+        },
+        {
+          "ruleId": "MCP-007",
+          "level": "error",
+          "message": {
+            "text": "All tool calls auto-approved \u2014 AI can invoke any tool without human review (prompt injection risk)"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "github-mcp",
+                  "fullyQualifiedName": "mcp-server/github-mcp",
+                  "kind": "service"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "risk_score": 10,
+            "risk_rating": "CRITICAL"
+          }
+        },
+        {
+          "ruleId": "MCP-009",
+          "level": "warning",
+          "message": {
+            "text": "No tool restriction list \u2014 agent can call any tool the server exposes"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "github-mcp",
+                  "fullyQualifiedName": "mcp-server/github-mcp",
+                  "kind": "service"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "risk_score": 10,
+            "risk_rating": "CRITICAL"
+          }
+        },
+        {
+          "ruleId": "MCP-010",
+          "level": "warning",
+          "message": {
+            "text": "Logging enabled without sensitive-field redaction \u2014 tool inputs/outputs written to logs in plaintext"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "github-mcp",
+                  "fullyQualifiedName": "mcp-server/github-mcp",
+                  "kind": "service"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "risk_score": 10,
+            "risk_rating": "CRITICAL"
+          }
+        },
+        {
+          "ruleId": "MCP-011",
+          "level": "error",
+          "message": {
+            "text": "Dangerous scope chain detected: admin + delete scopes = full destructive control over managed resources | write + delete on same resource (repo) = complete read/write/delete access chain | read + write on multiple shared resources (repo, user) = broad data access chain"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "github-mcp",
+                  "fullyQualifiedName": "mcp-server/github-mcp",
+                  "kind": "service"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "risk_score": 10,
+            "risk_rating": "CRITICAL"
+          }
+        },
+        {
+          "ruleId": "MCP-002",
+          "level": "warning",
+          "message": {
+            "text": "Server is internet-facing \u2014 verify this is intentional"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "slack-mcp",
+                  "fullyQualifiedName": "mcp-server/slack-mcp",
+                  "kind": "service"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "risk_score": 2,
+            "risk_rating": "LOW"
+          }
+        },
+        {
+          "ruleId": "MCP-001",
+          "level": "error",
+          "message": {
+            "text": "No authentication configured \u2014 any client can connect"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "jira-mcp",
+                  "fullyQualifiedName": "mcp-server/jira-mcp",
+                  "kind": "service"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "risk_score": 10,
+            "risk_rating": "CRITICAL"
+          }
+        },
+        {
+          "ruleId": "MCP-002",
+          "level": "error",
+          "message": {
+            "text": "Server is internet-facing with no authentication"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "jira-mcp",
+                  "fullyQualifiedName": "mcp-server/jira-mcp",
+                  "kind": "service"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "risk_score": 10,
+            "risk_rating": "CRITICAL"
+          }
+        },
+        {
+          "ruleId": "MCP-003",
+          "level": "error",
+          "message": {
+            "text": "Privileged scopes found: admin:projects, delete:issues, admin:users"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "jira-mcp",
+                  "fullyQualifiedName": "mcp-server/jira-mcp",
+                  "kind": "service"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "risk_score": 10,
+            "risk_rating": "CRITICAL"
+          }
+        },
+        {
+          "ruleId": "MCP-004",
+          "level": "error",
+          "message": {
+            "text": "6 scopes granted \u2014 excessive, violates least privilege"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "jira-mcp",
+                  "fullyQualifiedName": "mcp-server/jira-mcp",
+                  "kind": "service"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "risk_score": 10,
+            "risk_rating": "CRITICAL"
+          }
+        },
+        {
+          "ruleId": "MCP-005",
+          "level": "error",
+          "message": {
+            "text": "Write access with no authentication: write:issues"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "jira-mcp",
+                  "fullyQualifiedName": "mcp-server/jira-mcp",
+                  "kind": "service"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "risk_score": 10,
+            "risk_rating": "CRITICAL"
+          }
+        },
+        {
+          "ruleId": "MCP-006",
+          "level": "error",
+          "message": {
+            "text": "Internet-facing server using unencrypted HTTP \u2014 all traffic is readable in transit"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "jira-mcp",
+                  "fullyQualifiedName": "mcp-server/jira-mcp",
+                  "kind": "service"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "risk_score": 10,
+            "risk_rating": "CRITICAL"
+          }
+        },
+        {
+          "ruleId": "MCP-007",
+          "level": "error",
+          "message": {
+            "text": "All tool calls auto-approved \u2014 AI can invoke any tool without human review (prompt injection risk)"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "jira-mcp",
+                  "fullyQualifiedName": "mcp-server/jira-mcp",
+                  "kind": "service"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "risk_score": 10,
+            "risk_rating": "CRITICAL"
+          }
+        },
+        {
+          "ruleId": "MCP-009",
+          "level": "warning",
+          "message": {
+            "text": "No tool restriction list \u2014 agent can call any tool the server exposes"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "jira-mcp",
+                  "fullyQualifiedName": "mcp-server/jira-mcp",
+                  "kind": "service"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "risk_score": 10,
+            "risk_rating": "CRITICAL"
+          }
+        },
+        {
+          "ruleId": "MCP-010",
+          "level": "warning",
+          "message": {
+            "text": "Logging enabled without sensitive-field redaction \u2014 tool inputs/outputs written to logs in plaintext"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "jira-mcp",
+                  "fullyQualifiedName": "mcp-server/jira-mcp",
+                  "kind": "service"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "risk_score": 10,
+            "risk_rating": "CRITICAL"
+          }
+        },
+        {
+          "ruleId": "MCP-011",
+          "level": "error",
+          "message": {
+            "text": "Dangerous scope chain detected: admin + delete scopes = full destructive control over managed resources | admin + write + no authentication = unauthenticated full control | write + delete on same resource (issues) = complete read/write/delete access chain"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "jira-mcp",
+                  "fullyQualifiedName": "mcp-server/jira-mcp",
+                  "kind": "service"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "risk_score": 10,
+            "risk_rating": "CRITICAL"
+          }
+        },
+        {
+          "ruleId": "MCP-001",
+          "level": "error",
+          "message": {
+            "text": "No authentication configured \u2014 any client can connect"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "internal-api-mcp",
+                  "fullyQualifiedName": "mcp-server/internal-api-mcp",
+                  "kind": "service"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "risk_score": 10,
+            "risk_rating": "CRITICAL"
+          }
+        },
+        {
+          "ruleId": "MCP-002",
+          "level": "error",
+          "message": {
+            "text": "Server is internet-facing with no authentication"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "internal-api-mcp",
+                  "fullyQualifiedName": "mcp-server/internal-api-mcp",
+                  "kind": "service"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "risk_score": 10,
+            "risk_rating": "CRITICAL"
+          }
+        },
+        {
+          "ruleId": "MCP-003",
+          "level": "error",
+          "message": {
+            "text": "Privileged scopes found: admin:api"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "internal-api-mcp",
+                  "fullyQualifiedName": "mcp-server/internal-api-mcp",
+                  "kind": "service"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "risk_score": 10,
+            "risk_rating": "CRITICAL"
+          }
+        },
+        {
+          "ruleId": "MCP-004",
+          "level": "warning",
+          "message": {
+            "text": "5 scopes granted \u2014 review for necessity"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "internal-api-mcp",
+                  "fullyQualifiedName": "mcp-server/internal-api-mcp",
+                  "kind": "service"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "risk_score": 10,
+            "risk_rating": "CRITICAL"
+          }
+        },
+        {
+          "ruleId": "MCP-005",
+          "level": "error",
+          "message": {
+            "text": "Write access with no authentication: write:customers, write:transactions"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "internal-api-mcp",
+                  "fullyQualifiedName": "mcp-server/internal-api-mcp",
+                  "kind": "service"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "risk_score": 10,
+            "risk_rating": "CRITICAL"
+          }
+        },
+        {
+          "ruleId": "MCP-006",
+          "level": "error",
+          "message": {
+            "text": "Internet-facing server using unencrypted HTTP \u2014 all traffic is readable in transit"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "internal-api-mcp",
+                  "fullyQualifiedName": "mcp-server/internal-api-mcp",
+                  "kind": "service"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "risk_score": 10,
+            "risk_rating": "CRITICAL"
+          }
+        },
+        {
+          "ruleId": "MCP-007",
+          "level": "error",
+          "message": {
+            "text": "All tool calls auto-approved \u2014 AI can invoke any tool without human review (prompt injection risk)"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "internal-api-mcp",
+                  "fullyQualifiedName": "mcp-server/internal-api-mcp",
+                  "kind": "service"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "risk_score": 10,
+            "risk_rating": "CRITICAL"
+          }
+        },
+        {
+          "ruleId": "MCP-008",
+          "level": "error",
+          "message": {
+            "text": "Shell access enabled with no authentication \u2014 unauthenticated remote code execution risk"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "internal-api-mcp",
+                  "fullyQualifiedName": "mcp-server/internal-api-mcp",
+                  "kind": "service"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "risk_score": 10,
+            "risk_rating": "CRITICAL"
+          }
+        },
+        {
+          "ruleId": "MCP-009",
+          "level": "warning",
+          "message": {
+            "text": "No tool restriction list \u2014 agent can call any tool the server exposes"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "internal-api-mcp",
+                  "fullyQualifiedName": "mcp-server/internal-api-mcp",
+                  "kind": "service"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "risk_score": 10,
+            "risk_rating": "CRITICAL"
+          }
+        },
+        {
+          "ruleId": "MCP-010",
+          "level": "warning",
+          "message": {
+            "text": "Logging enabled without sensitive-field redaction \u2014 tool inputs/outputs written to logs in plaintext"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "internal-api-mcp",
+                  "fullyQualifiedName": "mcp-server/internal-api-mcp",
+                  "kind": "service"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "risk_score": 10,
+            "risk_rating": "CRITICAL"
+          }
+        },
+        {
+          "ruleId": "MCP-011",
+          "level": "error",
+          "message": {
+            "text": "Dangerous scope chain detected: admin + write + no authentication = unauthenticated full control | read + write on multiple shared resources (customers, transactions) = broad data access chain"
+          },
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "name": "internal-api-mcp",
+                  "fullyQualifiedName": "mcp-server/internal-api-mcp",
+                  "kind": "service"
+                }
+              ]
+            }
+          ],
+          "properties": {
+            "risk_score": 10,
+            "risk_rating": "CRITICAL"
+          }
+        }
+      ]
+    }
+  ]
+}

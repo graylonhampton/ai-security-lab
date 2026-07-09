@@ -1,0 +1,180 @@
+# MCP Security Audit Tool
+
+A Python-based security auditing tool for Model Context Protocol (MCP) server configurations. Designed for security engineers and enterprise teams deploying AI assistants with MCP integrations.
+
+> **Learning by building:** the 6 VVAH-aligned checks in this tool are also a hands-on lab. See [`labs/lab_01_mcp_checks/`](labs/lab_01_mcp_checks/) — implement them yourself against guided stubs, with the finished tool as the solution. The `src/` version is the reference implementation.
+
+---
+
+## Background
+
+The Model Context Protocol (MCP) allows AI assistants like Claude to connect to external tools and systems — file storage, GitHub, Slack, Jira, internal APIs, and more. Each integration is a potential attack surface. Without a structured review process, MCP deployments commonly have:
+
+- Servers with no authentication accepting any client connection
+- Excessive permission scopes violating least privilege
+- Admin and write access granted without justification
+- Internet-exposed endpoints with no access controls
+- Write access on unauthenticated servers
+
+This tool automates that review across your full MCP server inventory.
+
+---
+
+## What It Checks
+
+The tool runs **11 checks** per server. The first five are core misconfiguration checks; the remaining six are aligned with the MCP security ruleset used by Visa's open-source [Visa Vulnerability Agentic Harness (VVAH)](https://github.com/visa/visa-vulnerability-agentic-harness), covering AI-agent-specific attack surface.
+
+| ID | Check | What It Flags |
+|----|-------|---------------|
+| MCP-001 | Authentication | Server has no authentication configured |
+| MCP-002 | Internet Exposure | Server is internet-facing, especially without auth |
+| MCP-003 | Privileged Scopes | Any `admin:*` or `delete:*` permissions present |
+| MCP-004 | Scope Count | More than 5 scopes — likely violates least privilege |
+| MCP-005 | Write Without Auth | Write access on an unauthenticated server |
+| MCP-006 | Insecure Transport | HTTP instead of HTTPS (critical if internet-facing) |
+| MCP-007 | Wildcard Tool Approval | All tool calls auto-approved — prompt injection risk |
+| MCP-008 | Shell Access | Server exposes shell/command execution (RCE risk) |
+| MCP-009 | No Tool Restrictions | No tool allowlist — agent can call any exposed tool |
+| MCP-010 | Secrets in Logs | Logging enabled without sensitive-field redaction |
+| MCP-011 | Scope Chain Risk | Dangerous *combination* of scopes (e.g. write + delete, admin + write + no auth) |
+
+Each check produces a `PASS`, `WARN`, `FAIL`, or `CRITICAL` result. A composite risk score (1–10) and rating (`LOW` / `MEDIUM` / `HIGH` / `CRITICAL`) are calculated per server.
+
+The scope-chain check (MCP-011) is the most interesting: rather than judging each scope in isolation, it looks at how capabilities combine into attack chains — the same "exploit chaining" idea VVAH applies to code-level findings.
+
+---
+
+## Usage
+
+**1. Define your MCP server inventory**
+
+Edit `sample_servers.json` or create your own input file with this structure:
+
+```json
+[
+    {
+        "name": "github-mcp",
+        "description": "GitHub integration",
+        "exposed_to_internet": true,
+        "has_authentication": true,
+        "authentication_type": "oauth",
+        "transport": "https",
+        "permission_scopes": ["read:repo", "write:repo"],
+        "tool_auto_approval": false,
+        "tool_restrictions": ["create_pr", "review_pr"],
+        "logging_config": { "enabled": true, "redact_sensitive": true },
+        "allows_shell_access": false
+    }
+]
+```
+
+The six newer checks read the added fields (`transport`, `tool_auto_approval`, `tool_restrictions`, `logging_config`, `allows_shell_access`). All are optional — the tool uses safe defaults via `.get()` when a field is absent, so older input files without them still run.
+
+**2. Run the audit**
+
+```bash
+# Uses defaults: sample_servers.json → audit_report.json + audit_report.sarif
+python3 mcp_audit.py
+
+# Or pass your own paths (input, JSON output, SARIF output)
+python3 mcp_audit.py my_servers.json my_report.json my_report.sarif
+```
+
+**3. Review the output**
+
+Terminal summary is printed immediately. Two report files are written:
+- `audit_report.json` — full human-readable findings with all check details
+- `audit_report.sarif` — **SARIF 2.1.0**, the industry-standard security findings format. Import it into GitHub Advanced Security (Code Scanning), VS Code's SARIF viewer, or most SIEMs.
+
+Committed sample output for the bundled `sample_servers.json` lives in [`examples/`](examples/) — look there to see the report shape without running the tool. The default runtime output paths (`src/audit_report.*`) are gitignored so generated files don't clutter the repo.
+
+---
+
+## Sample Output
+
+```
+============================================================
+  MCP SECURITY AUDIT REPORT  (v2.0 — VVAH-aligned)
+============================================================
+  Servers audited : 6
+  Checks per server: 11
+  CRITICAL        : 3
+  HIGH            : 0
+  MEDIUM          : 1
+  LOW             : 2
+============================================================
+
+  [CRITICAL] jira-mcp
+       Score        : 10/10
+       Failed checks: 8 of 11
+       Action       : IMMEDIATE ACTION REQUIRED: No authentication configured...
+
+  [LOW] wiz-mcp
+       Score        : 1/10
+       Failed checks: 0 of 11
+       Action       : No critical issues found. Continue monitoring.
+```
+
+---
+
+## Input Schema
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `name` | string | Unique identifier for the MCP server |
+| `description` | string | What this server does |
+| `exposed_to_internet` | boolean | Whether the server is internet-facing |
+| `has_authentication` | boolean | Whether authentication is configured |
+| `authentication_type` | string or null | `oauth`, `api_key`, `service_account`, etc. |
+| `permission_scopes` | list | All scopes granted to this server |
+| `transport` | string | `local`, `http`, or `https` (used by MCP-006) |
+| `tool_auto_approval` | boolean | Whether tool calls run without human approval (MCP-007) |
+| `tool_restrictions` | list or null | Allowlist of permitted tools; `null` = unrestricted (MCP-009) |
+| `logging_config` | object | `{ "enabled": bool, "redact_sensitive": bool }` (MCP-010) |
+| `allows_shell_access` | boolean | Whether the server exposes shell/command execution (MCP-008) |
+
+All fields beyond `permission_scopes` are optional; the tool applies safe defaults when they are omitted.
+
+---
+
+## Risk Scoring
+
+Scores are additive based on check results:
+
+| Condition | Points Added |
+|-----------|-------------|
+| No authentication | +3 |
+| Internet-facing + no auth | +3 |
+| Internet-facing (with auth) | +1 |
+| Admin or delete scopes present | +2 |
+| More than 5 scopes | +1 |
+| Write access + no auth | +2 |
+| Insecure transport — internet-facing HTTP | +2 |
+| Insecure transport — internal HTTP | +1 |
+| Wildcard tool auto-approval | +3 |
+| Shell access + no auth | +3 |
+| Shell access (authenticated) | +2 |
+| No tool restrictions | +1 |
+| Secrets in logs (no redaction) | +1 |
+| Dangerous scope chain (critical) | +3 |
+| Dangerous scope chain (non-critical) | +2 |
+
+Final score capped at 10. Rating thresholds: CRITICAL ≥9, HIGH ≥7, MEDIUM ≥4, LOW <4.
+
+---
+
+## Roadmap
+
+- [x] Positional CLI arguments (input / JSON output / SARIF output paths)
+- [x] SARIF 2.1.0 output for CI/CD and SIEM integration
+- [ ] Named CLI flags (`--input`, `--output`, `--min-severity`) via `argparse`
+- [ ] HTML report output
+- [ ] YAML input support
+- [ ] Scope allowlist / baseline comparison
+- [ ] GitHub Actions workflow that fails the build on CRITICAL findings
+
+---
+
+## Context
+
+Built by a CISSP-certified security engineer with hands-on experience governing enterprise MCP deployments, including AI/LLM risk assessments and MCP integration security for Claude Enterprise rollouts.

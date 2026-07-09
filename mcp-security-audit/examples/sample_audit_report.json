@@ -1,0 +1,397 @@
+{
+    "generated": "2026-07-08 19:17:54",
+    "tool_version": "2.0.0",
+    "total_servers": 6,
+    "findings": [
+        {
+            "server_name": "filesystem-mcp",
+            "description": "Local filesystem access for Claude Desktop",
+            "risk_score": 6,
+            "risk_rating": "MEDIUM",
+            "checks": [
+                {
+                    "check": "authentication",
+                    "status": "FAIL",
+                    "detail": "No authentication configured \u2014 any client can connect"
+                },
+                {
+                    "check": "internet_exposure",
+                    "status": "PASS",
+                    "detail": "Server is not exposed to the internet"
+                },
+                {
+                    "check": "privileged_scopes",
+                    "status": "PASS",
+                    "detail": "No admin or delete scopes present"
+                },
+                {
+                    "check": "scope_count",
+                    "status": "PASS",
+                    "detail": "3 scopes granted"
+                },
+                {
+                    "check": "write_without_auth",
+                    "status": "CRITICAL",
+                    "detail": "Write access with no authentication: write"
+                },
+                {
+                    "check": "insecure_transport",
+                    "status": "PASS",
+                    "detail": "Local transport \u2014 encryption not applicable"
+                },
+                {
+                    "check": "wildcard_tool_approval",
+                    "status": "PASS",
+                    "detail": "Tool calls require approval \u2014 human in the loop"
+                },
+                {
+                    "check": "shell_access",
+                    "status": "PASS",
+                    "detail": "No shell access configured"
+                },
+                {
+                    "check": "tool_restrictions",
+                    "status": "PASS",
+                    "detail": "3 tool(s) explicitly allowed: read, write, delete"
+                },
+                {
+                    "check": "secrets_in_logs",
+                    "status": "PASS",
+                    "detail": "Logging enabled with redaction \u2014 sensitive fields masked before writing"
+                },
+                {
+                    "check": "scope_chain_risk",
+                    "status": "PASS",
+                    "detail": "No dangerous scope combinations detected"
+                }
+            ],
+            "failed_checks": 2,
+            "recommendation": "Review and remediate: No authentication configured \u2014 any client can connect | Write access with no authentication: write"
+        },
+        {
+            "server_name": "github-mcp",
+            "description": "GitHub integration for code review and PR management",
+            "risk_score": 10,
+            "risk_rating": "CRITICAL",
+            "checks": [
+                {
+                    "check": "authentication",
+                    "status": "PASS",
+                    "detail": "Authentication type: oauth"
+                },
+                {
+                    "check": "internet_exposure",
+                    "status": "WARN",
+                    "detail": "Server is internet-facing \u2014 verify this is intentional"
+                },
+                {
+                    "check": "privileged_scopes",
+                    "status": "FAIL",
+                    "detail": "Privileged scopes found: admin:org, delete:repo"
+                },
+                {
+                    "check": "scope_count",
+                    "status": "FAIL",
+                    "detail": "6 scopes granted \u2014 excessive, violates least privilege"
+                },
+                {
+                    "check": "write_without_auth",
+                    "status": "PASS",
+                    "detail": "No unauthenticated write access"
+                },
+                {
+                    "check": "insecure_transport",
+                    "status": "PASS",
+                    "detail": "HTTPS transport \u2014 traffic is encrypted in transit"
+                },
+                {
+                    "check": "wildcard_tool_approval",
+                    "status": "CRITICAL",
+                    "detail": "All tool calls auto-approved \u2014 AI can invoke any tool without human review (prompt injection risk)"
+                },
+                {
+                    "check": "shell_access",
+                    "status": "PASS",
+                    "detail": "No shell access configured"
+                },
+                {
+                    "check": "tool_restrictions",
+                    "status": "WARN",
+                    "detail": "No tool restriction list \u2014 agent can call any tool the server exposes"
+                },
+                {
+                    "check": "secrets_in_logs",
+                    "status": "WARN",
+                    "detail": "Logging enabled without sensitive-field redaction \u2014 tool inputs/outputs written to logs in plaintext"
+                },
+                {
+                    "check": "scope_chain_risk",
+                    "status": "CRITICAL",
+                    "detail": "Dangerous scope chain detected: admin + delete scopes = full destructive control over managed resources | write + delete on same resource (repo) = complete read/write/delete access chain | read + write on multiple shared resources (repo, user) = broad data access chain"
+                }
+            ],
+            "failed_checks": 4,
+            "recommendation": "IMMEDIATE ACTION REQUIRED: Privileged scopes found: admin:org, delete:repo | 6 scopes granted \u2014 excessive, violates least privilege | All tool calls auto-approved \u2014 AI can invoke any tool without human review (prompt injection risk) | Dangerous scope chain detected: admin + delete scopes = full destructive control over managed resources | write + delete on same resource (repo) = complete read/write/delete access chain | read + write on multiple shared resources (repo, user) = broad data access chain"
+        },
+        {
+            "server_name": "slack-mcp",
+            "description": "Slack messaging integration",
+            "risk_score": 2,
+            "risk_rating": "LOW",
+            "checks": [
+                {
+                    "check": "authentication",
+                    "status": "PASS",
+                    "detail": "Authentication type: api_key"
+                },
+                {
+                    "check": "internet_exposure",
+                    "status": "WARN",
+                    "detail": "Server is internet-facing \u2014 verify this is intentional"
+                },
+                {
+                    "check": "privileged_scopes",
+                    "status": "PASS",
+                    "detail": "No admin or delete scopes present"
+                },
+                {
+                    "check": "scope_count",
+                    "status": "PASS",
+                    "detail": "3 scopes granted"
+                },
+                {
+                    "check": "write_without_auth",
+                    "status": "PASS",
+                    "detail": "No unauthenticated write access"
+                },
+                {
+                    "check": "insecure_transport",
+                    "status": "PASS",
+                    "detail": "HTTPS transport \u2014 traffic is encrypted in transit"
+                },
+                {
+                    "check": "wildcard_tool_approval",
+                    "status": "PASS",
+                    "detail": "Tool calls require approval \u2014 human in the loop"
+                },
+                {
+                    "check": "shell_access",
+                    "status": "PASS",
+                    "detail": "No shell access configured"
+                },
+                {
+                    "check": "tool_restrictions",
+                    "status": "PASS",
+                    "detail": "3 tool(s) explicitly allowed: read_message, post_message, list_channels"
+                },
+                {
+                    "check": "secrets_in_logs",
+                    "status": "PASS",
+                    "detail": "Logging enabled with redaction \u2014 sensitive fields masked before writing"
+                },
+                {
+                    "check": "scope_chain_risk",
+                    "status": "PASS",
+                    "detail": "No dangerous scope combinations detected"
+                }
+            ],
+            "failed_checks": 0,
+            "recommendation": "No critical issues found. Continue monitoring."
+        },
+        {
+            "server_name": "jira-mcp",
+            "description": "Atlassian Jira project management integration",
+            "risk_score": 10,
+            "risk_rating": "CRITICAL",
+            "checks": [
+                {
+                    "check": "authentication",
+                    "status": "FAIL",
+                    "detail": "No authentication configured \u2014 any client can connect"
+                },
+                {
+                    "check": "internet_exposure",
+                    "status": "CRITICAL",
+                    "detail": "Server is internet-facing with no authentication"
+                },
+                {
+                    "check": "privileged_scopes",
+                    "status": "FAIL",
+                    "detail": "Privileged scopes found: admin:projects, delete:issues, admin:users"
+                },
+                {
+                    "check": "scope_count",
+                    "status": "FAIL",
+                    "detail": "6 scopes granted \u2014 excessive, violates least privilege"
+                },
+                {
+                    "check": "write_without_auth",
+                    "status": "CRITICAL",
+                    "detail": "Write access with no authentication: write:issues"
+                },
+                {
+                    "check": "insecure_transport",
+                    "status": "CRITICAL",
+                    "detail": "Internet-facing server using unencrypted HTTP \u2014 all traffic is readable in transit"
+                },
+                {
+                    "check": "wildcard_tool_approval",
+                    "status": "CRITICAL",
+                    "detail": "All tool calls auto-approved \u2014 AI can invoke any tool without human review (prompt injection risk)"
+                },
+                {
+                    "check": "shell_access",
+                    "status": "PASS",
+                    "detail": "No shell access configured"
+                },
+                {
+                    "check": "tool_restrictions",
+                    "status": "WARN",
+                    "detail": "No tool restriction list \u2014 agent can call any tool the server exposes"
+                },
+                {
+                    "check": "secrets_in_logs",
+                    "status": "WARN",
+                    "detail": "Logging enabled without sensitive-field redaction \u2014 tool inputs/outputs written to logs in plaintext"
+                },
+                {
+                    "check": "scope_chain_risk",
+                    "status": "CRITICAL",
+                    "detail": "Dangerous scope chain detected: admin + delete scopes = full destructive control over managed resources | admin + write + no authentication = unauthenticated full control | write + delete on same resource (issues) = complete read/write/delete access chain"
+                }
+            ],
+            "failed_checks": 8,
+            "recommendation": "IMMEDIATE ACTION REQUIRED: No authentication configured \u2014 any client can connect | Server is internet-facing with no authentication | Privileged scopes found: admin:projects, delete:issues, admin:users | 6 scopes granted \u2014 excessive, violates least privilege | Write access with no authentication: write:issues | Internet-facing server using unencrypted HTTP \u2014 all traffic is readable in transit | All tool calls auto-approved \u2014 AI can invoke any tool without human review (prompt injection risk) | Dangerous scope chain detected: admin + delete scopes = full destructive control over managed resources | admin + write + no authentication = unauthenticated full control | write + delete on same resource (issues) = complete read/write/delete access chain"
+        },
+        {
+            "server_name": "wiz-mcp",
+            "description": "Wiz cloud security posture data access",
+            "risk_score": 1,
+            "risk_rating": "LOW",
+            "checks": [
+                {
+                    "check": "authentication",
+                    "status": "PASS",
+                    "detail": "Authentication type: service_account"
+                },
+                {
+                    "check": "internet_exposure",
+                    "status": "PASS",
+                    "detail": "Server is not exposed to the internet"
+                },
+                {
+                    "check": "privileged_scopes",
+                    "status": "PASS",
+                    "detail": "No admin or delete scopes present"
+                },
+                {
+                    "check": "scope_count",
+                    "status": "PASS",
+                    "detail": "3 scopes granted"
+                },
+                {
+                    "check": "write_without_auth",
+                    "status": "PASS",
+                    "detail": "No unauthenticated write access"
+                },
+                {
+                    "check": "insecure_transport",
+                    "status": "PASS",
+                    "detail": "Local transport \u2014 encryption not applicable"
+                },
+                {
+                    "check": "wildcard_tool_approval",
+                    "status": "PASS",
+                    "detail": "Tool calls require approval \u2014 human in the loop"
+                },
+                {
+                    "check": "shell_access",
+                    "status": "PASS",
+                    "detail": "No shell access configured"
+                },
+                {
+                    "check": "tool_restrictions",
+                    "status": "PASS",
+                    "detail": "3 tool(s) explicitly allowed: read_findings, read_assets, read_policies"
+                },
+                {
+                    "check": "secrets_in_logs",
+                    "status": "PASS",
+                    "detail": "Logging enabled with redaction \u2014 sensitive fields masked before writing"
+                },
+                {
+                    "check": "scope_chain_risk",
+                    "status": "PASS",
+                    "detail": "No dangerous scope combinations detected"
+                }
+            ],
+            "failed_checks": 0,
+            "recommendation": "No critical issues found. Continue monitoring."
+        },
+        {
+            "server_name": "internal-api-mcp",
+            "description": "Internal REST API gateway for customer data",
+            "risk_score": 10,
+            "risk_rating": "CRITICAL",
+            "checks": [
+                {
+                    "check": "authentication",
+                    "status": "FAIL",
+                    "detail": "No authentication configured \u2014 any client can connect"
+                },
+                {
+                    "check": "internet_exposure",
+                    "status": "CRITICAL",
+                    "detail": "Server is internet-facing with no authentication"
+                },
+                {
+                    "check": "privileged_scopes",
+                    "status": "FAIL",
+                    "detail": "Privileged scopes found: admin:api"
+                },
+                {
+                    "check": "scope_count",
+                    "status": "WARN",
+                    "detail": "5 scopes granted \u2014 review for necessity"
+                },
+                {
+                    "check": "write_without_auth",
+                    "status": "CRITICAL",
+                    "detail": "Write access with no authentication: write:customers, write:transactions"
+                },
+                {
+                    "check": "insecure_transport",
+                    "status": "CRITICAL",
+                    "detail": "Internet-facing server using unencrypted HTTP \u2014 all traffic is readable in transit"
+                },
+                {
+                    "check": "wildcard_tool_approval",
+                    "status": "CRITICAL",
+                    "detail": "All tool calls auto-approved \u2014 AI can invoke any tool without human review (prompt injection risk)"
+                },
+                {
+                    "check": "shell_access",
+                    "status": "CRITICAL",
+                    "detail": "Shell access enabled with no authentication \u2014 unauthenticated remote code execution risk"
+                },
+                {
+                    "check": "tool_restrictions",
+                    "status": "WARN",
+                    "detail": "No tool restriction list \u2014 agent can call any tool the server exposes"
+                },
+                {
+                    "check": "secrets_in_logs",
+                    "status": "WARN",
+                    "detail": "Logging enabled without sensitive-field redaction \u2014 tool inputs/outputs written to logs in plaintext"
+                },
+                {
+                    "check": "scope_chain_risk",
+                    "status": "CRITICAL",
+                    "detail": "Dangerous scope chain detected: admin + write + no authentication = unauthenticated full control | read + write on multiple shared resources (customers, transactions) = broad data access chain"
+                }
+            ],
+            "failed_checks": 8,
+            "recommendation": "IMMEDIATE ACTION REQUIRED: No authentication configured \u2014 any client can connect | Server is internet-facing with no authentication | Privileged scopes found: admin:api | Write access with no authentication: write:customers, write:transactions | Internet-facing server using unencrypted HTTP \u2014 all traffic is readable in transit | All tool calls auto-approved \u2014 AI can invoke any tool without human review (prompt injection risk) | Shell access enabled with no authentication \u2014 unauthenticated remote code execution risk | Dangerous scope chain detected: admin + write + no authentication = unauthenticated full control | read + write on multiple shared resources (customers, transactions) = broad data access chain"
+        }
+    ]
+}

@@ -1,0 +1,24 @@
+# System
+.DS_Store
+**/.DS_Store
+Thumbs.db
+
+# Secrets
+.env
+**/.env
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# Generated tool output — committed samples live in each tool's examples/
+**/src/audit_report.json
+**/src/audit_report.sarif
+
+# Real / private server inventories — never commit real infra configs.
+# Keep the bundled sample_servers.json; ignore anything else.
+**/*_servers.private.json
+**/private_*.json

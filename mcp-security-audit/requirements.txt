@@ -1,0 +1,16 @@
+# MCP Security Audit Tool — Dependencies
+# Python 3.10+ required
+#
+# This tool intentionally uses only the Python standard library:
+#   json      — parse input files, write JSON and SARIF reports
+#   sys       — read command-line arguments
+#   datetime  — timestamp the report
+#
+# No pip install needed. Run directly:
+#   python mcp_audit.py
+#   python mcp_audit.py servers.json report.json report.sarif
+#
+# Future versions may add:
+#   pydantic  — schema validation for input files
+#   click     — richer CLI flags (--input, --output, --min-severity)
+#   jinja2    — HTML report templating
